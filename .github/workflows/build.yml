@@ -1,5 +1,7 @@
 name: build
 on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,3 +19,11 @@ jobs:
         with:
           name: hudforge-jar
           path: build/libs/*.jar
+      - name: Publicar release con el .jar
+        if: github.ref == 'refs/heads/main'
+        run: |
+          JAR=$(ls build/libs/hudforge-*.jar | grep -v sources | head -1)
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest "$JAR" --title "HudForge (último build)" --notes "Descarga el .jar de abajo."
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
